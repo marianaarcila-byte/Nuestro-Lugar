@@ -1,0 +1,44 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { parsePreferences } from '@/lib/preferences';
+import { createClient } from '@/lib/supabase/server';
+
+export type LoginState = { error: string; email: string } | null;
+
+export async function login(_: LoginState, form: FormData): Promise<LoginState> {
+  const email = String(form.get('email') ?? '').trim();
+  const password = String(form.get('password') ?? '');
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    const messages: Record<string, string> = {
+      invalid_credentials: 'El correo o la contraseña no coinciden. Revísalos e intenta otra vez.',
+      email_not_confirmed: 'Falta confirmar este correo en Supabase (Authentication → Users).',
+      over_request_rate_limit: 'Hubo demasiados intentos. Espera unos minutos y vuelve a probar.',
+    };
+    return {
+      email,
+      error: messages[error.code ?? ''] ?? 'No pudimos conectar con el servidor. Intenta de nuevo en un momento.',
+    };
+  }
+  revalidatePath('/', 'layout');
+  redirect('/');
+}
+
+export async function logout() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: 'local' });
+  revalidatePath('/', 'layout');
+  redirect('/login');
+}
+
+export async function savePreferences(input: unknown): Promise<{ ok: boolean }> {
+  const supabase = await createClient();
+  // Supabase solo permite que cada cuenta cambie sus propios datos.
+  const { error } = await supabase.auth.updateUser({ data: { preferences: parsePreferences(input) } });
+  if (error) return { ok: false };
+  revalidatePath('/', 'layout');
+  return { ok: true };
+}
