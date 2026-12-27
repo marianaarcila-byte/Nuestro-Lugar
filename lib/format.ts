@@ -11,13 +11,51 @@ export const formatDateTime = (iso: string) =>
 
 /** Para columnas `date` (AAAA-MM-DD), que no tienen hora ni zona. */
 export const formatDay = (day: string) =>
-  new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(day));
+  new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(day));
 
-/** Hoy como AAAA-MM-DD. */
-export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
+/** «diciembre de 2026» a partir de AAAA-MM. */
+export const formatMonth = (month: string) =>
+  new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${month}-01`));
+
+/** Día AAAA-MM-DD en Colombia de un instante. */
+export const dayOf = (at: Date | string) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(at));
+export const today = () => dayOf(new Date());
+
+export function addDays(day: string, days: number) {
+  return new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Suma meses a AAAA-MM. */
+export function addMonths(month: string, months: number) {
+  const [y = 0, m = 1] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1 + months, 1)).toISOString().slice(0, 7);
+}
+
+/** Mismo día del mes siguiente, o el último si ese mes es más corto. */
+export function nextMonthDay(day: string) {
+  const month = addMonths(day.slice(0, 7), 1);
+  const last = addDays(`${addMonths(month, 1)}-01`, -1);
+  const same = `${month}-${day.slice(8)}`;
+  return same < last ? same : last;
+}
+
+export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 export function daysSince(day: string | undefined) {
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
-  const days = Math.floor((Date.parse(today()) - Date.parse(day)) / 86_400_000);
+  const days = daysBetween(day, today());
   return days >= 0 ? days : null;
+}
+
+/** Colombia no cambia de hora: siempre UTC-5. */
+export const localToIso = (local: string) => new Date(`${local}:00-05:00`).toISOString();
+export const isoToLocal = (iso: string) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString().slice(0, 16);
+
+/** Pesos sin centavos: acepta «35.000», «$ 35,000» o «35000,00». Devuelve null si no hay un número. */
+export function parseMoney(text: string) {
+  const clean = text.trim().replace(/[.,]\d{1,2}$/, '');
+  if (!/^\s*(cop|\$)?\s*[\d.,\s]+$/i.test(clean)) return null;
+  const digits = clean.replace(/\D/g, '');
+  const value = Number(digits);
+  return digits && Number.isSafeInteger(value) ? value : null;
 }

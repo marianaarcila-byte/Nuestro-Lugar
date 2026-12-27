@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Entrar' };
 
 export default function LoginPage() {
   return (
-    <main className="centered app" data-motif="flores">
+    <main className="centered app" data-motif="lunas">
       <div className="nl-card login">
         <Logo />
         <h1 className="text-2xl font-bold tracking-tight">Nuestro Lugar</h1>

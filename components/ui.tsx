@@ -11,10 +11,14 @@ export const useToast = () => use(ToastContext);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast | null>(null);
+  const layer = useRef<HTMLDivElement>(null);
   const show = useCallback((text: string, error = false) => setToast({ id: Date.now(), text, error }), []);
 
   useEffect(() => {
+    // Como popover queda por encima de una ventana modal abierta.
+    layer.current?.hidePopover();
     if (!toast) return;
+    layer.current?.showPopover();
     const timer = setTimeout(() => setToast(null), toast.error ? 6000 : 2800);
     return () => clearTimeout(timer);
   }, [toast]);
@@ -22,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div role="status" className="pointer-events-none fixed inset-x-5 bottom-5 z-50 flex justify-end">
+      <div ref={layer} popover="manual" role="status" className="toast">
         {toast && (
           <p key={toast.id} className={`pop rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg ${toast.error ? 'bg-danger' : 'bg-main'}`}>
             {toast.text}

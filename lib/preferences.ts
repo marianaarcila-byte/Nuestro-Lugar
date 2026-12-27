@@ -18,10 +18,10 @@ export const ANIMATIONS = [
 
 export const MOTIFS = [
   { id: 'none', name: 'Ninguno' },
-  { id: 'estrellas', name: 'Estrellas' },
-  { id: 'destellos', name: 'Destellos' },
-  { id: 'flores', name: 'Flores' },
-  { id: 'geometricas', name: 'Formas geométricas' },
+  { id: 'michis', name: 'Michis' },
+  { id: 'lunas', name: 'Lunas' },
+  { id: 'pizza', name: 'Pizza' },
+  { id: 'gaming', name: 'Gaming' },
 ] as const;
 
 export type Preferences = {
@@ -33,8 +33,8 @@ export type Preferences = {
 };
 
 const DEFAULTS: Record<Person, Pick<Preferences, 'theme' | 'customColor' | 'motif'>> = {
-  mariana: { theme: 'rosa', customColor: '#b87c8c', motif: 'flores' },
-  felipe: { theme: 'azul', customColor: '#5e81ac', motif: 'geometricas' },
+  mariana: { theme: 'rosa', customColor: '#b87c8c', motif: 'michis' },
+  felipe: { theme: 'azul', customColor: '#5e81ac', motif: 'gaming' },
 };
 
 /** Convierte cualquier valor en preferencias válidas; lo desconocido vuelve al valor inicial de la persona. */

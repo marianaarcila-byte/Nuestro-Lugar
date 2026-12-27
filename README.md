@@ -28,6 +28,16 @@ Antes de subir a `main` (Vercel despliega desde ahí): `npm run build`.
 La protección de los datos es RLS en Supabase. Ocultar módulos en el menú o responder 404 es
 una segunda capa, no un reemplazo. La service role key no se usa en ninguna parte de esta app.
 
-## Estado
+## Base de datos
 
-Listo: inicio de sesión, menú, Inicio con mensajes entre los dos y configuración por persona. Los módulos todavía no guardan datos.
+`supabase/migrations/` se ejecuta a mano y en orden en Supabase → SQL Editor. `002_momentos.sql`
+agrega las fechas especiales y el álbum; sin ella el resto de la app funciona igual.
+
+## Agregar o cambiar un campo
+
+Los formularios, las ventanas de detalle y la validación del servidor salen de `lib/entities.ts`.
+Las acciones están en `app/data-actions.ts`.
+
+## Pendiente
+
+Sincronizar con Google Calendar: hacen falta credenciales OAuth de Google Cloud.
