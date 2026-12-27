@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '@fontsource-variable/figtree';
+import '@fontsource-variable/plus-jakarta-sans';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,10 +15,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f6f1' },
-    { media: '(prefers-color-scheme: dark)', color: '#141a16' },
-  ],
+  themeColor: '#faf8f6',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

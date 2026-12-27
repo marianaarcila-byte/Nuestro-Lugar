@@ -9,13 +9,15 @@ export default async function SettingsPage() {
   const member = await getMember();
   if (!member) return null;
   return (
-    <>
-      <h1>Configuración</h1>
-      <p className="muted">Estos cambios son solo para ti, {member.name}. Se guardan al momento.</p>
+    <div className="grid max-w-4xl gap-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Configuración de {member.name}</h1>
+        <p className="mt-1 text-sm text-muted">Los cambios se guardan al momento y solo se aplican a tu cuenta.</p>
+      </div>
       <SettingsForm
         initial={member.preferences}
         modules={orderedModules(member.person, member.preferences.menuOrder)}
       />
-    </>
+    </div>
   );
 }

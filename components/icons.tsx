@@ -1,20 +1,20 @@
-import { CalendarDays, Car, Heart, ListChecks, Moon, Sprout, Sunset, TreeDeciduous, Wallet, Waves, type LucideIcon } from 'lucide-react';
+import { Calendar, Heart, House, ListChecks, Car, Sprout, Target, Wallet, type LucideIcon } from 'lucide-react';
 import type { ModuleId } from '@/lib/modules';
-import type { Preferences } from '@/lib/preferences';
 
 export const MODULE_ICONS: Record<ModuleId, LucideIcon> = {
   finanzas: Wallet,
   tareas: ListChecks,
   hitos: Heart,
-  calendario: CalendarDays,
+  calendario: Calendar,
+  metas: Target,
   habitos: Sprout,
   'hot-wheels': Car,
 };
 
-export const MOTIF_ICONS: Record<Preferences['motif'], LucideIcon> = {
-  jardin: TreeDeciduous,
-  atardecer: Sunset,
-  mar: Waves,
-  noche: Moon,
-  carretera: Car,
-};
+export function Logo() {
+  return (
+    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-white">
+      <House size={17} aria-hidden />
+    </span>
+  );
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ModulePlaceholder } from '@/components/module-placeholder';
 
-export const metadata: Metadata = { title: 'Tareas del hogar' };
+export const metadata: Metadata = { title: 'Hogar' };
 
 export default function Page() {
   return <ModulePlaceholder id="tareas" />;

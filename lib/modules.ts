@@ -2,11 +2,12 @@ export type Person = 'mariana' | 'felipe';
 
 export const MODULES = [
   { id: 'finanzas', name: 'Finanzas', description: 'Gastos, ingresos, presupuesto y resumen de cada mes.', owner: null },
-  { id: 'tareas', name: 'Tareas del hogar', description: 'Qué hay que hacer en casa, quién lo hace y para cuándo.', owner: null },
-  { id: 'hitos', name: 'Nuestra historia', description: 'Fechas especiales, recuerdos y línea de tiempo.', owner: null },
-  { id: 'calendario', name: 'Calendario', description: 'Los planes de los dos, con el Google Calendar de cada uno.', owner: null },
-  { id: 'habitos', name: 'Hábitos', description: 'Seguimiento diario y semanal, con rachas.', owner: 'mariana' },
-  { id: 'hot-wheels', name: 'Hot Wheels', description: 'Catálogo de la colección, con búsqueda, filtros e importación.', owner: 'felipe' },
+  { id: 'tareas', name: 'Hogar', description: 'Qué hay que hacer en casa, quién lo hace y para cuándo.', owner: null },
+  { id: 'hitos', name: 'Relación', description: 'Fechas especiales, recuerdos y línea de tiempo.', owner: null },
+  { id: 'calendario', name: 'Agenda', description: 'Los planes de los dos, con el Google Calendar de cada uno.', owner: null },
+  { id: 'metas', name: 'Metas y sueños', description: 'Lo que quieren lograr y cuánto llevan ahorrado.', owner: null },
+  { id: 'habitos', name: 'Mis hábitos', description: 'Seguimiento diario y semanal, con rachas.', owner: 'mariana' },
+  { id: 'hot-wheels', name: 'Hot Wheels y negocios', description: 'Catálogo de la colección, con búsqueda, filtros e importación.', owner: 'felipe' },
 ] as const satisfies readonly { id: string; name: string; description: string; owner: Person | null }[];
 
 export type Module = (typeof MODULES)[number];
