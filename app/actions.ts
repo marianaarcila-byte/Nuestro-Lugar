@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { parsePreferences } from '@/lib/preferences';
+import { parsePreferences, preferencesToRow } from '@/lib/preferences';
 import { createClient } from '@/lib/supabase/server';
 
 export type LoginState = { error: string; email: string } | null;
@@ -36,8 +36,11 @@ export async function logout() {
 
 export async function savePreferences(input: unknown): Promise<{ ok: boolean }> {
   const supabase = await createClient();
-  // Supabase solo permite que cada cuenta cambie sus propios datos.
-  const { error } = await supabase.auth.updateUser({ data: { preferences: parsePreferences(input) } });
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false };
+  const { error } = await supabase
+    .from('preferences')
+    .upsert({ user_id: auth.user.id, ...preferencesToRow(parsePreferences(input)) });
   if (error) return { ok: false };
   revalidatePath('/', 'layout');
   return { ok: true };

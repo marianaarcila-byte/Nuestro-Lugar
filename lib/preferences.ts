@@ -34,3 +34,17 @@ export function parsePreferences(input: unknown): Preferences {
       .sort((a, b) => order.indexOf(a) - order.indexOf(b)),
   };
 }
+
+/** Fila de la tabla `preferences`. */
+export function preferencesFromRow(row: Record<string, unknown> | null): Preferences {
+  return parsePreferences({
+    theme: row?.theme,
+    motif: row?.motif,
+    animations: row?.anim !== 'ninguna',
+    menuOrder: row?.module_order,
+  });
+}
+
+export function preferencesToRow(p: Preferences) {
+  return { theme: p.theme, motif: p.motif, anim: p.animations ? 'suave' : 'ninguna', module_order: p.menuOrder };
+}

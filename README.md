@@ -17,8 +17,8 @@ Antes de subir a `main` (Vercel despliega desde ahí): `npm run build`.
 - `middleware.ts`: renueva la sesión y exige haber entrado.
 - `lib/member.ts`: identifica a la persona con la tabla `members`; `requireModule` protege cada página.
 - `lib/modules.ts`: módulos, y de quién es cada módulo privado.
-- `lib/preferences.ts`: tema, motivo, animaciones y orden del menú. Se guardan por cuenta en los
-  metadatos de usuario de Supabase Auth.
+- `lib/preferences.ts`: tema, motivo, animaciones y orden del menú. Se guardan en la
+  tabla `preferences`, una fila por persona.
 - `app/(app)/`: páginas con sesión.
 
 ## Seguridad

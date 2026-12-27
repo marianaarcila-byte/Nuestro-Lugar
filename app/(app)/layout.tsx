@@ -14,7 +14,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <h1>Tu cuenta aún no está vinculada</h1>
           <p className="muted">
             Entraste bien, pero no encontramos tu usuario en la tabla <code>members</code> de Supabase. Revisa que tu fila
-            tenga el ID de tu cuenta de Authentication y que puedas leerla.
+            tenga en <code>id</code> el mismo ID de tu cuenta de Authentication.
           </p>
           <form action={logout}>
             <button className="button">Cerrar sesión</button>

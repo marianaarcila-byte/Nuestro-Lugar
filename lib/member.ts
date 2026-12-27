@@ -1,33 +1,11 @@
 import 'server-only';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
-import type { User } from '@supabase/supabase-js';
 import { MODULES, type ModuleId, type Person } from './modules';
-import { parsePreferences, type Preferences } from './preferences';
+import { preferencesFromRow, type Preferences } from './preferences';
 import { createClient } from './supabase/server';
 
 export type Member = { person: Person; name: string; preferences: Preferences };
-type Row = Record<string, unknown>;
-
-const NAMES: Record<Person, string> = { mariana: 'Mariana', felipe: 'Felipe' };
-
-/**
- * Busca la fila de `members` de esta cuenta. Acepta los nombres de columna más
- * comunes para el vínculo y el nombre; si nada coincide devuelve null y no se
- * da acceso.
- */
-function identify(rows: Row[], user: User): Person | null {
-  const row =
-    rows.find((r) => [r.user_id, r.auth_user_id, r.auth_id, r.id].includes(user.id)) ??
-    rows.find((r) => typeof r.email === 'string' && r.email.toLowerCase() === user.email?.toLowerCase());
-  if (!row) return null;
-
-  for (const value of [row.slug, row.key, row.display_name, row.name, row.nombre, row.full_name]) {
-    const first = typeof value === 'string' ? value.trim().toLowerCase().split(/\s+/)[0] : '';
-    if (first === 'mariana' || first === 'felipe') return first;
-  }
-  return null;
-}
 
 /** Quién está usando la app; null si la cuenta no está vinculada en `members`. */
 export const getMember = cache(async (): Promise<Member | null> => {
@@ -35,13 +13,20 @@ export const getMember = cache(async (): Promise<Member | null> => {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect('/login');
 
-  const { data, error } = await supabase.from('members').select('*');
-  if (error) throw new Error(`No se pudo leer members: ${error.code} ${error.message}`);
+  const id = auth.user.id;
+  const [member, preferences] = await Promise.all([
+    supabase.from('members').select('name, role').eq('id', id).maybeSingle(),
+    supabase.from('preferences').select('theme, motif, anim, module_order').eq('user_id', id).maybeSingle(),
+  ]);
+  const error = member.error ?? preferences.error;
+  if (error) throw new Error(`No se pudieron leer los datos de la cuenta: ${error.code} ${error.message}`);
 
-  const person = identify((data ?? []) as Row[], auth.user);
-  if (!person) return null;
-  // Las preferencias son solo visuales: los permisos dependen de `members` y de RLS.
-  return { person, name: NAMES[person], preferences: parsePreferences(auth.user.user_metadata.preferences) };
+  if (!member.data) return null;
+  return {
+    person: member.data.role as Person, // La tabla solo admite 'mariana' o 'felipe'.
+    name: member.data.name as string,
+    preferences: preferencesFromRow(preferences.data),
+  };
 });
 
 /** Para cada página de módulo: un módulo privado responde 404 a quien no es su dueño. */
